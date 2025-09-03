@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced BITB Obfuscation System</title>
+    <style>
+        /* Your existing styles from the demo */
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+        
+        .card {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        select, input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        select:focus, input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: 'Fira Code', 'Cascadia Code', monospace;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+        
+        .output-section {
+            margin-top: 30px;
+        }
+        
+        .output-card {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .output-card h4 {
+            margin: 0 0 10px 0;
+            color: var(--dark);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .output-content {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            word-break: break-all;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .copy-btn:hover {
+            background: #475569;
+        }
+        
+        .method-tags {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .method-tag {
+            background: #e0f2fe;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .method-tag.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .strength-meter {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .strength-weak { background: var(--danger); width: 33%; }
+        .strength-medium { background: var(--warning); width: 66%; }
+        .strength-strong { background: var(--success); width: 100%; }
+        
+        /* Additional styles for the enhanced version */
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            font-weight: 500;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .batch-input {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .batch-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .batch-item input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .code-example {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Advanced BITB Obfuscation System</h1>
+        
+        <div class="tab-container">
+            <div class="tab active" data-tab="single">Single Obfuscation</div>
+            <div class="tab" data-tab="batch">Batch Obfuscation</div>
+            <div class="tab" data-tab="integration">Integration Guide</div>
+        </div>
+        
+        <div class="tab-content active" id="single-tab">
+            <div class="card">
+                <h3>Obfuscation Methods</h3>
+                <div class="method-tags" id="methodTags">
+                    <div class="method-tag active" data-method="base64_reverse">Base64 + Reverse</div>
+                    <div class="method-tag" data-method="rot13_base64">ROT13 + Base64</div>
+                    <div class="method-tag" data-method="xor_base64">XOR + Base64</div>
+                    <div class="method-tag" data-method="multi_layer">Multi-Layer</div>
+                    <div class="method-tag" data-method="custom_pattern">Custom Pattern</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="inputText">Text to Obfuscate:</label>
+                    <textarea id="inputText" placeholder="Enter URL or text to obfuscate...">Sign in with Microsoft</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customPattern">Custom Pattern (optional):</label>
+                    <input type="text" id="customPattern" placeholder="Prefix,Suffix (e.g., XYZ_,_ZYX)">
+                </div>
+                
+                <button class="btn" onclick="obfuscate()">🪄 Obfuscate</button>
+                
+                <div class="strength-meter">
+                    <div class="strength-fill strength-weak" id="strengthMeter"></div>
+                </div>
+            </div>
+            
+            <div class="output-section" id="outputSection" style="display: none;">
+                <h3>Obfuscation Results</h3>
+                
+                <div class="output-card">
+                    <h4>Obfuscated Output</h4>
+                    <div class="output-content" id="obfuscatedOutput"></div>
+                    <button class="copy-btn" onclick="copyToClipboard('obfuscatedOutput')">Copy</button>
+                </div>
+                
+                <div class="output-card">
+                    <h4>Deobfuscated Verification</h4>
+                    <div class="output-content" id="deobfuscatedOutput"></div>
+                </div>
+                
+                <div class="output-card">
+                    <h4>JavaScript Usage Code</h4>
+                    <div class="output-content" id="usageCode"></div>
+                    <button class="copy-btn" onclick="copyToClipboard('usageCode')">Copy</button>
+                </div>
+                
+                <div class="output-card">
+                    <h4>Apache Substitution Rule</h4>
+                    <div class="output-content" id="apacheRule"></div>
+                    <button class="copy-btn" onclick="copyToClipboard('apacheRule')">Copy</button>
+                </div>
+                
+                <div class="output-card">
+                    <h4>HTML Integration</h4>
+                    <div class="output-content" id="htmlIntegration"></div>
+                    <button class="copy-btn" onclick="copyToClipboard('htmlIntegration')">Copy</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="batch-tab">
+            <div class="card">
+                <h3>Batch Obfuscation</h3>
+                <p>Obfuscate multiple strings at once for your HTML content.</p>
+                
+                <div class="form-group">
+                    <label>Texts to Obfuscate (one per line):</label>
+                    <textarea id="batchInput" placeholder="Enter each text on a new line" rows="6">Sign in with Microsoft
+This training is exclusive for enterprise customers
+If you received an invitation, please login to continue
+https://login.microsoft.com/common/oauth2/v2.0/authorize</textarea>
+                </div>
+                
+                <button class="btn" onclick="batchObfuscate()">🪄 Obfuscate All</button>
+            </div>
+            
+            <div class="output-section" id="batchOutputSection" style="display: none;">
+                <h3>Batch Obfuscation Results</h3>
+                <div class="output-card">
+                    <h4>Obfuscated Texts</h4>
+                    <div class="output-content" id="batchObfuscatedOutput"></div>
+                    <button class="copy-btn" onclick="copyToClipboard('batchObfuscatedOutput')">Copy All</button>
+                </div>
+                
+                <div class="output-card">
+                    <h4>Complete HTML Integration</h4>
+                    <div class="output-content" id="completeHtmlIntegration"></div>
+                    <button class="copy-btn" onclick="copyToClipboard('completeHtmlIntegration')">Copy HTML</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="integration-tab">
+            <div class="card">
+                <h3>Integration Guide</h3>
+                <p>Follow these steps to integrate obfuscation into your HTML:</p>
+                
+                <h4>1. Add the Obfuscation Library</h4>
+                <div class="code-example">
+// Save this as /primary/obfuscate.js<br>
+const OBFUSCATION = {<br>
+&nbsp;&nbsp;// Encryption methods<br>
+&nbsp;&nbsp;methods: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;base64_reverse: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;encode: (str) => btoa(str).split('').reverse().join(''),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decode: (str) => atob(str.split('').reverse().join(''))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;&nbsp;&nbsp;rot13_base64: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;encode: (str) => btoa(str.replace(/[a-zA-Z]/g, function(c) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return String.fromCharCode((c <= "Z" ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decode: (str) => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;const decoded = atob(str);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return decoded.replace(/[a-zA-Z]/g, function(c) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return String.fromCharCode((c <= "Z" ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;&nbsp;&nbsp;xor_base64: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;encode: (str, key = 0x55) => btoa(str.split('').map(char => <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String.fromCharCode(char.charCodeAt(0) ^ key)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).join('')),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decode: (str, key = 0x55) => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;const decoded = atob(str);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return decoded.split('').map(char => <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String.fromCharCode(char.charCodeAt(0) ^ key)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).join('');<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;// Multi-layer obfuscation<br>
+&nbsp;&nbsp;multiEncode: (str, layers = ['base64_reverse', 'rot13_base64']) => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;let result = str;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;for (const layer of layers) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result = OBFUSCATION.methods[layer].encode(result);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return result;<br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;multiDecode: (str, layers = ['rot13_base64', 'base64_reverse']) => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;let result = str;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;for (const layer of layers.reverse()) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result = OBFUSCATION.methods[layer].decode(result);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return result;<br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;// Pattern-based obfuscation<br>
+&nbsp;&nbsp;patternEncode: (str, pattern = ['OBFS', 'END'], method = 'multi') => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;let obfuscated;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;if (method === 'multi') {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;obfuscated = OBFUSCATION.multiEncode(str);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;} else {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;obfuscated = OBFUSCATION.methods[method].encode(str);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return pattern[0] + obfuscated + pattern[1];<br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;patternDecode: (str, pattern = ['OBFS', 'END'], method = 'multi') => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;const content = str.slice(pattern[0].length, -pattern[1].length);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;if (method === 'multi') {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return OBFUSCATION.multiDecode(content);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;} else {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return OBFUSCATION.methods[method].decode(content);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;}<br>
+};<br>
+<br>
+// Function to deobfuscate elements on page load<br>
+function deobfuscatePageContent() {<br>
+&nbsp;&nbsp;// Deobfuscate all elements with data-obfuscated attribute<br>
+&nbsp;&nbsp;document.querySelectorAll('[data-obfuscated]').forEach(element => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;const method = element.getAttribute('data-obfuscated-method') || 'multi';<br>
+&nbsp;&nbsp;&nbsp;&nbsp;const pattern = element.getAttribute('data-obfuscated-pattern') ? <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;element.getAttribute('data-obfuscated-pattern').split(',') : ['OBFS', 'END'];<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;try {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;const originalText = OBFUSCATION.patternDecode(element.textContent, pattern, method);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;element.textContent = originalText;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;element.removeAttribute('data-obfuscated');<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;element.removeAttribute('data-obfuscated-method');<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;element.removeAttribute('data-obfuscated-pattern');<br>
+&nbsp;&nbsp;&nbsp;&nbsp;} catch (e) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;console.error('Deobfuscation failed:', e);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;});<br>
+}<br>
+<br>
+// Execute when DOM is loaded<br>
+if (document.readyState === 'loading') {<br>
+&nbsp;&nbsp;document.addEventListener('DOMContentLoaded', deobfuscatePageContent);<br>
+} else {<br>
+&nbsp;&nbsp;deobfuscatePageContent();<br>
+}
+                </div>
+                
+                <h4>2. Update Your HTML</h4>
+                <p>Add the library to your HTML and mark elements for obfuscation:</p>
+                <div class="code-example">
+&lt;!-- Add the obfuscation script --&gt;<br>
+&lt;script src="/primary/obfuscate.js"&gt;&lt;/script&gt;<br>
+<br>
+&lt;!-- Mark elements for obfuscation --&gt;<br>
+&lt;button id="login-btn"&gt;<br>
+&nbsp;&nbsp;&lt;img id="lgImg" src="/primary/images/logo.svg"&gt;<br>
+&nbsp;&nbsp;&lt;span data-obfuscated data-obfuscated-method="multi" data-obfuscated-pattern="OBFS,END"&gt;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;OBFS==Gx0MXZkR3Yp1EIoRXa3BibpBibnl2UEND<br>
+&nbsp;&nbsp;&lt;/span&gt;<br>
+&lt;/button&gt;
+                </div>
+                
+                <h4>3. Apache Configuration</h4>
+                <p>Add substitution rules to your Apache config:</p>
+                <div class="code-example">
+# In your Apache config file<br>
+Substitute "s|Sign in with Microsoft|OBFS==Gx0MXZkR3Yp1EIoRXa3BibpBibnl2UEND|ni"<br>
+Substitute "s|This training is exclusive for enterprise customers|OBFS==Tx0MXZkR3Yp1EIoRXa3BibpBibnl2UEND|ni"
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Your existing JavaScript from the demo
+        let currentMethod = 'base64_reverse';
+        const METHODS = {
+            'base64_reverse': { strength: 'medium', pattern: ['OBFS', 'END'] },
+            'rot13_base64': { strength: 'medium', pattern: ['R13_', '_31R'] },
+            'xor_base64': { strength: 'strong', pattern: ['XOR_', '_ROX'] },
+            'multi_layer': { strength: 'strong', pattern: ['MLT_', '_TLM'] },
+            'custom_pattern': { strength: 'variable', pattern: ['CST_', '_TSC'] }
+        };
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
+            });
+        });
+
+        // Initialize method tags
+        document.querySelectorAll('.method-tag').forEach(tag => {
+            tag.addEventListener('click', () => {
+                document.querySelectorAll('.method-tag').forEach(t => t.classList.remove('active'));
+                tag.classList.add('active');
+                currentMethod = tag.dataset.method;
+                updateStrengthMeter();
+            });
+        });
+
+        function updateStrengthMeter() {
+            const strength = METHODS[currentMethod].strength;
+            const meter = document.getElementById('strengthMeter');
+            meter.className = 'strength-fill strength-' + strength;
+        }
+
+        function rot13(str) {
+            return str.replace(/[a-zA-Z]/g, function(c) {
+                return String.fromCharCode((c <= "Z" ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26);
+            });
+        }
+
+        function xorEncrypt(str, key = 0x55) {
+            return str.split('').map(char => 
+                String.fromCharCode(char.charCodeAt(0) ^ key)
+            ).join('');
+        }
+
+        function obfuscate() {
+            const input = document.getElementById('inputText').value.trim();
+            if (!input) return;
+            
+            let obfuscated, deobfuscated;
+            let pattern = METHODS[currentMethod].pattern;
+            
+            // Use custom pattern if provided
+            const customPattern = document.getElementById('customPattern').value;
+            if (customPattern && currentMethod === 'custom_pattern') {
+                const parts = customPattern.split(',');
+                if (parts.length === 2) {
+                    pattern = [parts[0].trim(), parts[1].trim()];
+                }
+            }
+            
+            switch(currentMethod) {
+                case 'base64_reverse':
+                    obfuscated = pattern[0] + btoa(input).split('').reverse().join('') + pattern[1];
+                    deobfuscated = atob(obfuscated.slice(pattern[0].length, -pattern[1].length).split('').reverse().join(''));
+                    break;
+                    
+                case 'rot13_base64':
+                    obfuscated = pattern[0] + btoa(rot13(input)) + pattern[1];
+                    deobfuscated = rot13(atob(obfuscated.slice(pattern[0].length, -pattern[1].length)));
+                    break;
+                    
+                case 'xor_base64':
+                    obfuscated = pattern[0] + btoa(xorEncrypt(input)) + pattern[1];
+                    deobfuscated = xorEncrypt(atob(obfuscated.slice(pattern[0].length, -pattern[1].length)));
+                    break;
+                    
+                case 'multi_layer':
+                    const layer1 = btoa(input);
+                    const layer2 = layer1.split('').reverse().join('');
+                    const layer3 = btoa(rot13(layer2));
+                    obfuscated = pattern[0] + layer3 + pattern[1];
+                    // Deobfuscation would be the reverse process
+                    deobfuscated = rot13(atob(atob(obfuscated.slice(pattern[0].length, -pattern[1].length)).split('').reverse().join('')));
+                    break;
+                    
+                case 'custom_pattern':
+                    obfuscated = pattern[0] + btoa(input).split('').reverse().join('') + pattern[1];
+                    deobfuscated = atob(obfuscated.slice(pattern[0].length, -pattern[1].length).split('').reverse().join(''));
+                    break;
+            }
+            
+            displayResults(obfuscated, deobfuscated, pattern, input);
+        }
+
+        function displayResults(obfuscated, deobfuscated, pattern, original) {
+            document.getElementById('obfuscatedOutput').textContent = obfuscated;
+            document.getElementById('deobfuscatedOutput').textContent = deobfuscated;
+            
+            // Generate usage code
+            const usageCode = `// Deobfuscation function for ${pattern[0]}...${pattern[1]} pattern
+function deobfString(str) {
+    const PREFIX = "${pattern[0]}";
+    const SUFFIX = "${pattern[1]}";
+    let content = str.slice(PREFIX.length, -SUFFIX.length);
+    ${getDeobfuscationLogic(currentMethod, pattern)}
+    return result;
+}`;
+            
+            document.getElementById('usageCode').textContent = usageCode;
+            
+            // Generate Apache rule
+            const apacheRule = `Substitute "s|${original.replace(/([.*+?^${}()|\[\]\/\\])/g, '\\$1')}|${obfuscated}|ni"`;
+            document.getElementById('apacheRule').textContent = apacheRule;
+            
+            // Generate HTML integration
+            const htmlIntegration = `&lt;span data-obfuscated data-obfuscated-method="${currentMethod}" data-obfuscated-pattern="${pattern[0]},${pattern[1]}"&gt;
+    ${obfuscated}
+&lt;/span&gt;`;
+            document.getElementById('htmlIntegration').textContent = htmlIntegration;
+            
+            document.getElementById('outputSection').style.display = 'block';
+        }
+
+        function getDeobfuscationLogic(method, pattern) {
+            switch(method) {
+                case 'base64_reverse':
+                    return `let reversed = content.split('').reverse().join('');
+let result = atob(reversed);`;
+                    
+                case 'rot13_base64':
+                    return `let decoded = atob(content);
+let result = decoded.replace(/[a-zA-Z]/g, function(c) {
+    return String.fromCharCode((c <= "Z" ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26);
+});`;
+                    
+                case 'xor_base64':
+                    return `let decoded = atob(content);
+let result = decoded.split('').map(char => 
+    String.fromCharCode(char.charCodeAt(0) ^ 0x55)
+).join('');`;
+                    
+                case 'multi_layer':
+                    return `let layer3 = atob(content);
+let layer2 = atob(layer3).split('').reverse().join('');
+let layer1 = layer2.replace(/[a-zA-Z]/g, function(c) {
+    return String.fromCharCode((c <= "Z" ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26);
+});
+let result = layer1;`;
+                    
+                default:
+                    return `let reversed = content.split('').reverse().join('');
+let result = atob(reversed);`;
+            }
+        }
+
+        function batchObfuscate() {
+            const input = document.getElementById('batchInput').value.trim();
+            if (!input) return;
+            
+            const lines = input.split('\n');
+            let obfuscatedResults = [];
+            let htmlIntegration = '';
+            
+            for (const line of lines) {
+                if (line.trim() === '') continue;
+                
+                let obfuscated;
+                const pattern = METHODS[currentMethod].pattern;
+                
+                switch(currentMethod) {
+                    case 'base64_reverse':
+                        obfuscated = pattern[0] + btoa(line).split('').reverse().join('') + pattern[1];
+                        break;
+                        
+                    case 'rot13_base64':
+                        obfuscated = pattern[0] + btoa(rot13(line)) + pattern[1];
+                        break;
+                        
+                    case 'xor_base64':
+                        obfuscated = pattern[0] + btoa(xorEncrypt(line)) + pattern[1];
+                        break;
+                        
+                    case 'multi_layer':
+                        const layer1 = btoa(line);
+                        const layer2 = layer1.split('').reverse().join('');
+                        const layer3 = btoa(rot13(layer2));
+                        obfuscated = pattern[0] + layer3 + pattern[1];
+                        break;
+                        
+                    case 'custom_pattern':
+                        obfuscated = pattern[0] + btoa(line).split('').reverse().join('') + pattern[1];
+                        break;
+                }
+                
+                obfuscatedResults.push(`${line} → ${obfuscated}`);
+                
+                htmlIntegration += `&lt;span data-obfuscated data-obfuscated-method="${currentMethod}" data-obfuscated-pattern="${pattern[0]},${pattern[1]}"&gt;
+    ${obfuscated}
+&lt;/span&gt;\n`;
+            }
+            
+            document.getElementById('batchObfuscatedOutput').textContent = obfuscatedResults.join('\n');
+            document.getElementById('completeHtmlIntegration').textContent = htmlIntegration;
+            document.getElementById('batchOutputSection').style.display = 'block';
+        }
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                setTimeout(() => btn.textContent = originalText, 2000);
+            });
+        }
+
+        // Initialize
+        updateStrengthMeter();
+    </script>
+</body>
+</html>
